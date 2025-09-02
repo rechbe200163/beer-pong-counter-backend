@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  gameId    String   @id @default(uuid(7))
+  createdAt DateTime @default(now())
+  title     String?
+  shots     Shot[]
+  cups      Cup[]
+}
+
+model Shot {
+  shotId    String   @id @default(uuid(7))
+  createdAt DateTime @default(now())
+  hit       Boolean
+  // Referenzierter Cup (falls getroffen)
+  cupId     String?
+  cup       Cup?     @relation(fields: [cupId], references: [cupId])
+  gameId    String
+  game      Game     @relation(fields: [gameId], references: [gameId])
+}
+
+model Cup {
+  cupId  String  @id @default(uuid(7))
+  row    Int // z. B. 4,3,2,1 für eine 10er-Pyramide
+  col    Int // Position in der Reihe, beginnt bei 1
+  isHit  Boolean @default(false)
+  shots  Shot[]
+  gameId String
+  game   Game    @relation(fields: [gameId], references: [gameId])
+}
